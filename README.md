@@ -17,11 +17,6 @@ Automatically solves LinkedIn’s Zip puzzle in your browser with a single click
 5. Click "Load unpacked" and select the `zip_solver_extension` folder.
 6. Go to https://linkedin.com/games/zip and refresh the page. The Zip Solver Visualizer will appear and auto-solve the puzzle!
 
-## For Your Audience
-You can share this repo or ZIP the `zip_solver_extension` folder and share it directly. Anyone can install and use it for free (no Chrome Web Store required).
-
-## License
-MIT
 
 **Developed by Tuba A. Khan**
 
