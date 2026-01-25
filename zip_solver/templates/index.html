@@ -1,0 +1,12 @@
+<!doctype html>
+<title>LinkedIn Zip Solver</title>
+<h2>Upload LinkedIn Zip Puzzle Screenshot</h2>
+<form method=post enctype=multipart/form-data>
+  <input type=file name=file accept="image/*">
+  <input type=submit value="Solve">
+</form>
+{% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+{% if solved %}
+  <h3>Puzzle Solved!</h3>
+  <img src="/solution.png">
+{% endif %}

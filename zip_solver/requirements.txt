@@ -1,0 +1,6 @@
+opencv-python>=4.5.0
+numpy>=1.21.0
+networkx>=2.6.0
+pillow>=8.0.0
+pyautogui>=0.9.53
+keyboard>=0.13.5
