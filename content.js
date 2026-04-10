@@ -4,6 +4,20 @@
 // Updated grid detection for LinkedIn Zip puzzle
 // ==Zip Solver Visualizer by Tuba A. Khan==
 (function() {
+  const AUTO_START_DELAY_MS = 2000;
+  let autoStartTimer = null;
+
+  function isZipPage() {
+    return window.location.pathname.startsWith('/games/zip');
+  }
+
+  function clearVisualizer() {
+    const panel = document.getElementById('zip-visualizer-panel');
+    if (panel) panel.remove();
+    const canvas = document.getElementById('zip-solver-canvas');
+    if (canvas) canvas.remove();
+  }
+
   function getPuzzleData() {
     // Try multiple selectors for grid
     let grid = document.querySelector('div[role="grid"]');
@@ -58,6 +72,17 @@
     });
     dots.sort((a, b) => a.num - b.num);
     return { size, dots };
+  }
+
+  function getGridElement() {
+    let grid = document.querySelector('div[role="grid"]');
+    if (!grid) {
+      grid = Array.from(document.querySelectorAll('div')).find(div => {
+        const children = div.querySelectorAll(':scope > div');
+        return children.length >= 25 && children.length <= 36 && div.innerText.includes('1') && div.innerText.includes('2');
+      });
+    }
+    return grid || null;
   }
 
   // Draw solution overlay
@@ -115,7 +140,8 @@
     function step() {
       if (i < path.length) {
         const cell = path[i];
-        const grid = document.querySelector('div[role="grid"]');
+        const grid = getGridElement();
+        if (!grid) return;
         const cells = grid.querySelectorAll('div[role="gridcell"]');
         const idx = cell.row * puzzle.size + cell.col;
         cells[idx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
@@ -244,13 +270,7 @@
     function doAutoSolve() {
       if (!path) return;
       // Try multiple selectors for grid and cells
-      let grid = document.querySelector('div[role="grid"]');
-      if (!grid) {
-        grid = Array.from(document.querySelectorAll('div')).find(div => {
-          const children = div.querySelectorAll(':scope > div');
-          return children.length >= 25 && children.length <= 36 && div.innerText.includes('1') && div.innerText.includes('2');
-        });
-      }
+      let grid = getGridElement();
       if (!grid) return;
       let cells = grid.querySelectorAll('div[role="gridcell"]');
       if (!cells || cells.length === 0) {
@@ -290,6 +310,33 @@
       setTimeout(doAutoSolve, 500); // slight delay so user sees the solution first
     }
   }
-  // Always show the visualizer panel on page load
-  showVisualizer();
+
+  function scheduleAutoStart() {
+    clearTimeout(autoStartTimer);
+    if (!isZipPage()) {
+      clearVisualizer();
+      return;
+    }
+    autoStartTimer = window.setTimeout(() => {
+      showVisualizer();
+    }, AUTO_START_DELAY_MS);
+  }
+
+  const originalPushState = history.pushState;
+  history.pushState = function(...args) {
+    const result = originalPushState.apply(this, args);
+    scheduleAutoStart();
+    return result;
+  };
+
+  const originalReplaceState = history.replaceState;
+  history.replaceState = function(...args) {
+    const result = originalReplaceState.apply(this, args);
+    scheduleAutoStart();
+    return result;
+  };
+
+  window.addEventListener('popstate', scheduleAutoStart);
+  window.addEventListener('load', scheduleAutoStart);
+  scheduleAutoStart();
 })();
